@@ -1,0 +1,17 @@
+{
+  "name": "tracedeck-share",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker backend for secure read-only share links (TraceDeck).",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "local": "node local-server.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
+  }
+}

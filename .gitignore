@@ -1,0 +1,25 @@
+node_modules/
+__pycache__/
+*.pyc
+app/dist/
+app/dist-bundle/
+
+# Browser profile copied for the Cloudflare Access live check (see tests/e2e/live-deployed.e2e.mjs)
+.live-profile/
+
+# Local secrets — never commit (Wrangler dev vars, env files, local token stores)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.secrets/
+
+# Self-hosted local server data (server/local-server.mjs)
+server/.local-data/
+tracedeck-data/
+
+# Dev screenshot output of the browser e2e scripts
+tests/e2e/.shots/
+
+# Screenshots written by the e2e scripts for review
+analysis/

@@ -1,0 +1,61 @@
+# Cloudflare Worker config — TraceDeck secure share backend
+# Local-dev focused. Real KV/R2 ids and the custom domain are set at deploy time.
+
+name = "tracedeck-share"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+# The Worker imports the viewer HTML and vendored libraries directly as text modules via
+# `with { type: "text" }`, so no extra Wrangler blob-loader configuration is needed.
+
+[vars]
+# --- Authentication ---
+# DEV_AUTH_MODE = "shim" trusts an `x-dev-user` header for LOCAL dev so the auth flow is
+# testable without a Cloudflare account; it is only honoured on loopback hostnames.
+# In production set this to "" (empty) so the real Cloudflare Access JWT verification is enforced.
+DEV_AUTH_MODE = "shim"
+# Production Access settings (used when DEV_AUTH_MODE is empty). Filled in at deploy.
+#   ACCESS_TEAM_DOMAIN: e.g. "your-team.cloudflareaccess.com"
+#   ACCESS_AUD:         the Access application's Audience (AUD) tag
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+# Optional comma-separated allowlist of emails permitted to create links. Empty = any
+# authenticated team member (Access policy already restricts who can authenticate).
+ACCESS_ALLOWED_EMAILS = ""
+# Optional public host for recipient share links (for example https://share.example.com).
+# Empty uses the request origin.
+SHARE_BASE_URL = ""
+
+# --- Limits ---
+# Max accepted snapshot blob size (gzipped bytes). 64 MiB — one radiated-emission test
+# imports to ~12 MiB gzipped, so this holds several per project. Raising it further runs into
+# Cloudflare's own 100 MB request-body ceiling (Free/Pro) and the 128 MB a Worker isolate has
+# for the body it buffers; server/src/lib/limits.js carries the full reasoning. In production
+# the value comes from the CF_MAX_SNAPSHOT_BYTES repo variable — change it there as well.
+MAX_SNAPSHOT_BYTES = "67108864"
+# Max total bytes of projects a single owner may store across all their projects (v2 API).
+# 1 GiB — with 64 MiB uploads, the old 256 MiB filled after four saved projects.
+MAX_OWNER_STORAGE_BYTES = "1073741824"
+# Default link lifetime in days.
+DEFAULT_EXPIRY_DAYS = "30"
+# Max number of create-link requests allowed per client IP per rolling minute (abuse
+# protection). Set to "0" to disable rate limiting.
+RATE_LIMIT_PER_MIN = "20"
+
+# KV stores token-hash -> metadata (expiry, size, password flag). Ids are placeholders
+# for local dev (wrangler dev runs against local simulation). Real ids added at deploy.
+[[kv_namespaces]]
+binding = "SNAP_KV"
+id = "local_snap_kv"
+
+# R2 stores the gzipped (optionally encrypted) snapshot blobs.
+[[r2_buckets]]
+binding = "SNAP_R2"
+bucket_name = "lab-data-snapshots"
+
+# D1 database for folder organization and project metadata (Phase A + Phase B)
+[[d1_databases]]
+binding = "PROJECT_DB"
+database_name = "lab-data-viewer-db"
+database_id = "local_dev_database_id"
+migrations_dir = "migrations"

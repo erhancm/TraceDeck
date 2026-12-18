@@ -1,0 +1,16 @@
+# Public demo Worker: the viewer with the synthetic sample project and no storage.
+# No bindings on purpose — Cloud Save and Share View are locked in the demo build.
+name = "tracedeck-demo"
+main = "src/demo.js"
+compatibility_date = "2025-06-01"
+workers_dev = false
+
+[[routes]]
+pattern = "demo.tracedeck.erhancm.com"
+custom_domain = true
+
+# The sample project is a gzip archive; import it as an ArrayBuffer.
+[[rules]]
+type = "Data"
+globs = ["**/*.lvproj"]
+fallthrough = false

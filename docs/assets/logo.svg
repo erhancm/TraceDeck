@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="TraceDeck">
+  <!-- the deck: a second capture behind the one on top -->
+  <rect x="30" y="10" width="88" height="88" rx="18" fill="#60a5fa"/>
+  <rect x="10" y="30" width="88" height="88" rx="18" fill="#0f172a" stroke="#475569" stroke-width="3"/>
+  <!-- stepped limit line, as in CISPR radiated limits -->
+  <path d="M22 62 H56 V50 H86" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- emission trace: noise floor with harmonics, all below the limit -->
+  <path d="M22 100 L27 96 L31 99 L35 80 L39 97 L44 93 L48 98 L52 72 L56 96 L61 92 L65 95 L69 64 L73 94 L78 90 L82 93 L86 88"
+        fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

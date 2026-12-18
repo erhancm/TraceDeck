@@ -1,0 +1,18 @@
+services:
+  tracedeck:
+    build: .
+    container_name: tracedeck
+    ports:
+      - "8788:8788"
+    volumes:
+      - ./tracedeck-data:/data
+    environment:
+      # Single-tenant self-hosted mode: every visitor shares this library.
+      # Put it behind your own reverse-proxy auth / VPN before exposing it.
+      LOCAL_USER: local@tracedeck
+      # SHARE_BASE_URL: https://tracedeck.example.com
+      # MAX_SNAPSHOT_BYTES: "67108864"
+      # MAX_OWNER_STORAGE_BYTES: "1073741824"
+      # DEFAULT_EXPIRY_DAYS: "30"
+      # RATE_LIMIT_PER_MIN: "20"
+    restart: unless-stopped

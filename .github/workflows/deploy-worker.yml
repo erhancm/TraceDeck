@@ -1,0 +1,84 @@
+name: Deploy Worker
+
+# Deploys only when started by hand (Actions → Deploy Worker → Run workflow). A fork or a
+# fresh copy of this repository has no Cloudflare account configured, so deploying on every
+# push to main would only fail. Configure the secrets and variables listed in
+# server/DEPLOYMENT.md, then run it manually.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-worker-production
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run test:js
+
+      - run: npm ci
+        working-directory: server
+
+      - run: npm run deploy:dry-run
+        working-directory: server
+
+      - name: Render production Wrangler config
+        working-directory: server
+        env:
+          ACCESS_TEAM_DOMAIN: ${{ vars.CF_ACCESS_TEAM_DOMAIN }}
+          ACCESS_AUD: ${{ vars.CF_ACCESS_AUD }}
+          ACCESS_ALLOWED_EMAILS: ${{ vars.CF_ACCESS_ALLOWED_EMAILS }}
+          SHARE_BASE_URL: ${{ vars.CF_SHARE_BASE_URL }}
+          SNAP_KV_ID: ${{ vars.CF_SNAP_KV_ID }}
+          SNAP_R2_BUCKET: ${{ vars.CF_SNAP_R2_BUCKET }}
+          PROJECT_DB_ID: ${{ vars.CF_PROJECT_DB_ID }}
+          MAX_SNAPSHOT_BYTES: ${{ vars.CF_MAX_SNAPSHOT_BYTES }}
+          MAX_OWNER_STORAGE_BYTES: ${{ vars.CF_MAX_OWNER_STORAGE_BYTES }}
+          DEFAULT_EXPIRY_DAYS: ${{ vars.CF_DEFAULT_EXPIRY_DAYS }}
+          RATE_LIMIT_PER_MIN: ${{ vars.CF_RATE_LIMIT_PER_MIN }}
+        run: |
+          : "${ACCESS_TEAM_DOMAIN:?Missing repo variable CF_ACCESS_TEAM_DOMAIN}"
+          : "${ACCESS_AUD:?Missing repo variable CF_ACCESS_AUD}"
+          : "${SNAP_KV_ID:?Missing repo variable CF_SNAP_KV_ID}"
+          : "${SNAP_R2_BUCKET:?Missing repo variable CF_SNAP_R2_BUCKET}"
+          : "${PROJECT_DB_ID:?Missing repo variable CF_PROJECT_DB_ID}"
+          : "${SHARE_BASE_URL:=}"
+          : "${MAX_SNAPSHOT_BYTES:=67108864}"
+          : "${MAX_OWNER_STORAGE_BYTES:=1073741824}"
+          : "${DEFAULT_EXPIRY_DAYS:=30}"
+          : "${RATE_LIMIT_PER_MIN:=20}"
+          cp wrangler.production.template.toml wrangler.production.toml
+          sed -i "s|__ACCESS_TEAM_DOMAIN__|$ACCESS_TEAM_DOMAIN|g" wrangler.production.toml
+          sed -i "s|__ACCESS_AUD__|$ACCESS_AUD|g" wrangler.production.toml
+          sed -i "s|__ACCESS_ALLOWED_EMAILS__|$ACCESS_ALLOWED_EMAILS|g" wrangler.production.toml
+          sed -i "s|__SHARE_BASE_URL__|$SHARE_BASE_URL|g" wrangler.production.toml
+          sed -i "s|__MAX_SNAPSHOT_BYTES__|$MAX_SNAPSHOT_BYTES|g" wrangler.production.toml
+          sed -i "s|__MAX_OWNER_STORAGE_BYTES__|$MAX_OWNER_STORAGE_BYTES|g" wrangler.production.toml
+          sed -i "s|__DEFAULT_EXPIRY_DAYS__|$DEFAULT_EXPIRY_DAYS|g" wrangler.production.toml
+          sed -i "s|__RATE_LIMIT_PER_MIN__|$RATE_LIMIT_PER_MIN|g" wrangler.production.toml
+          sed -i "s|__SNAP_KV_ID__|$SNAP_KV_ID|g" wrangler.production.toml
+          sed -i "s|__SNAP_R2_BUCKET__|$SNAP_R2_BUCKET|g" wrangler.production.toml
+          sed -i "s|__PROJECT_DB_ID__|$PROJECT_DB_ID|g" wrangler.production.toml
+
+      - name: Deploy to Cloudflare
+        working-directory: server
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Missing secret CLOUDFLARE_API_TOKEN}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing secret CLOUDFLARE_ACCOUNT_ID}"
+          npm run deploy -- --config wrangler.production.toml --keep-vars

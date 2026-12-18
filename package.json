@@ -1,0 +1,25 @@
+{
+  "name": "tracedeck",
+  "version": "1.0.0",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:js": "node --experimental-vm-modules node_modules/jest/bin/jest.js tests/js",
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "audit:osv": "node scripts/osv-scan.mjs"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/tests/js/**/*.test.js"
+    ]
+  },
+  "overrides": {
+    "glob": "14.0.6",
+    "minimatch": "11.0.15"
+  }
+}

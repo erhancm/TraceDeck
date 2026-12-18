@@ -1,0 +1,36 @@
+name = "tracedeck-share"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[[routes]]
+pattern = "tracedeck.example.com"
+custom_domain = true
+
+[[routes]]
+pattern = "share.tracedeck.example.com"
+custom_domain = true
+
+[vars]
+DEV_AUTH_MODE = "access"
+ACCESS_TEAM_DOMAIN = "__ACCESS_TEAM_DOMAIN__"
+ACCESS_AUD = "__ACCESS_AUD__"
+ACCESS_ALLOWED_EMAILS = "__ACCESS_ALLOWED_EMAILS__"
+SHARE_BASE_URL = "__SHARE_BASE_URL__"
+MAX_SNAPSHOT_BYTES = "__MAX_SNAPSHOT_BYTES__"
+MAX_OWNER_STORAGE_BYTES = "__MAX_OWNER_STORAGE_BYTES__"
+DEFAULT_EXPIRY_DAYS = "__DEFAULT_EXPIRY_DAYS__"
+RATE_LIMIT_PER_MIN = "__RATE_LIMIT_PER_MIN__"
+
+[[kv_namespaces]]
+binding = "SNAP_KV"
+id = "__SNAP_KV_ID__"
+
+[[r2_buckets]]
+binding = "SNAP_R2"
+bucket_name = "__SNAP_R2_BUCKET__"
+
+[[d1_databases]]
+binding = "PROJECT_DB"
+database_name = "lab-data-viewer-db"
+database_id = "__PROJECT_DB_ID__"
+migrations_dir = "migrations"

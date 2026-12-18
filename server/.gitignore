@@ -1,0 +1,15 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.local
+wrangler.production.toml
+dist/
+*.log
+
+# stray local snapshot/test artifacts
+*.gz
+
+# local wrangler dev state (the persisted KV/R2/D1 simulation) and a writable config dir for
+# environments where ~/.config is read-only (wrangler refuses to start otherwise)
+.wrangler-state/
+.wrangler-xdg/
